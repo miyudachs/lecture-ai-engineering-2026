@@ -86,8 +86,37 @@ Plan: 36 to add, 0 to change, 0 to destroy.
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     動作：時刻2026-12-12T06:59:07.778000+00:00,使ったモデルus.amazon.nova-lite-v1:0,トークン数"usage": {"inputTokens": 2, "outputTokens": 34, "totalTokens": 36, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}},実行時間2539.70 ms
+     公開範囲：・画面の URL：https://d1mkql9l3t3nbr.cloudfront.net/　・APIhttps://ta0nk9wy33.execute-api.us-east-1.amazonaws.com/prod/chat　・サインアップを、誰が使えるか。terraform.tfvarsに登録したメールアドレスの持ち主　・ログインしないと何ができないか。Bedrock LLM チャットボットが使えない
+     構成：「演習で作るアプリ」の表の役割が、どのリソースにあたるか：CloudFront
+     月額試算：利用者100人が1日10回、月20日利用すると仮定し、月間質問数を20,000回とした。
+          Bedrockは、入力2 tokens、出力34 tokensを1回あたりの利用量とした。
+          Amazon Nova Liteの入力単価を$0.06／100万tokens、
+          出力単価を$0.24／100万tokensとすると、
+          Bedrockの推論費用は$0.1656／月である。
+
+          Lambdaは、128MBで平均2.5397秒実行されると仮定した。
+          月間計算量は、
+
+          0.125GB × 2.5397秒 × 20,000回
+          = 6,349.25 GB秒
+
+          である。リクエスト料金とコンピューティング料金を合わせ、
+          Lambdaは約$0.11／月と試算した。
+
+          API Gatewayは20,000リクエスト／月として計算する。
+          CloudFrontは配信データ量とHTTPリクエスト数、
+          S3は保存容量とGET/PUTリクエスト数、
+          CloudWatch Logsはログ取込量と保存量に基づいて計算する。
+
+          無料利用枠を差し引く前のBedrock、Lambda、API Gatewayの
+          合計は、例示単価では約$0.30／月である。
+          CloudFront、S3、CloudWatch Logsについては、
+          実際の転送量、保存容量、ログ量を確認して加算する。
+
+- AI ツールを使った箇所と、自分で確かめた範囲：月額計算以外は自分で確かめた。
+- 気づき・疑問：演習後、宿題の前に一度CodeSpacesを削除してやり直したので、動作確認のコマンド操作でエラーが出るなど、言ったり来たりしながら進めたがなんとか最後まで、確認できた。
+同じ操作を4回ぐらい行っているが、チャットボットのログイン時仮パスワードがなかなか届かず、先に進めなかった。
 
 ### 実装 の記録
 
