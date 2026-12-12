@@ -88,7 +88,15 @@ Plan: 36 to add, 0 to change, 0 to destroy.
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
      動作：時刻2026-12-12T06:59:07.778000+00:00,使ったモデルus.amazon.nova-lite-v1:0,トークン数"usage": {"inputTokens": 2, "outputTokens": 34, "totalTokens": 36, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}},実行時間2539.70 ms
      公開範囲：・画面の URL：https://d1mkql9l3t3nbr.cloudfront.net/　・APIhttps://ta0nk9wy33.execute-api.us-east-1.amazonaws.com/prod/chat　・サインアップを、誰が使えるか。terraform.tfvarsに登録したメールアドレスの持ち主　・ログインしないと何ができないか。Bedrock LLM チャットボットが使えない
-     構成：「演習で作るアプリ」の表の役割が、どのリソースにあたるか：CloudFront
+     構成：構成：「演習で作るアプリ」の表の役割が、どのリソースにあたるか：CloudFront
+               CloudFront：画面配信
+               S3：画面ファイルの保存
+               Cognito：ユーザー認証
+               API Gateway：認証トークンの検証とAPIの入口
+               Lambda：チャット処理
+               Bedrock：LLMによる回答生成
+               CloudWatch Logs：ログ保存
+     
      月額試算：利用者100人が1日10回、月20日利用すると仮定し、月間質問数を20,000回とした。
           Bedrockは、入力2 tokens、出力34 tokensを1回あたりの利用量とした。
           Amazon Nova Liteの入力単価を$0.06／100万tokens、
