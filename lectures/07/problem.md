@@ -163,7 +163,6 @@ aws bedrock-runtime converse \
 
 ```bash
 cd simplechat/frontend
-npm ci
 npm run build
 cd ../terraform
 ```
