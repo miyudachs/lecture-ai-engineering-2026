@@ -130,10 +130,22 @@ Plan: 36 to add, 0 to change, 0 to destroy.
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
+- 変更したところと理由：モデルの変更`terraform.tfvars` の `model_id`（`us.amazon.nova-micro-v1:0`）、同じ質問を下ときの回答の違いをみるため
 - plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
+          Plan: 0 to add, 1 to change, 0 to destroy.
+          Changes to Outputs:
+          ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+- 変更の前後の結果（同じ質問での違い）：「こんにちは」と質問した結果、前のモデルは、会話の流れがスムーズで違和感が無いが、後のモデルだと、話の内容にやや違和感を感じる順番になっている
+          前：こんにちは！今日はどんなことをお手伝いできるでしょうか？質問があれば、いつでも聞いてくださいね。楽しい一日を過ごしてください！
+          後：こんにちは！今日はどんなことを考えているのでしょうか？何かお手伝いできることがあれば、ぜひ教えてください。お元気ですか？
+
 - 戻し方と、戻した結果：
+          モデルの変更`terraform.tfvars` の `model_id`（`us.amazon.nova-lite-v1:0`）に戻す
+          同じ質問をすると「こんにちは！今日はどんなことをお手伝いできるでしょうか？質問があれば、遠慮なく聞いてくださいね。」概ね同じ回答が返ってきた。
+          Plan: 0 to add, 1 to change, 0 to destroy.
+　
+          Changes to Outputs:
+          ~ model_id                   = "us.amazon.nova-micro-v1:0" -> "us.amazon.nova-lite-v1:0"
 
 ### 発展1 の記録
 
