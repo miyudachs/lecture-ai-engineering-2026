@@ -86,17 +86,66 @@ Plan: 36 to add, 0 to change, 0 to destroy.
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     動作：時刻2026-12-12T06:59:07.778000+00:00,使ったモデルus.amazon.nova-lite-v1:0,トークン数"usage": {"inputTokens": 2, "outputTokens": 34, "totalTokens": 36, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}},実行時間2539.70 ms
+     公開範囲：・画面の URL：https://d1mkql9l3t3nbr.cloudfront.net/　・APIhttps://ta0nk9wy33.execute-api.us-east-1.amazonaws.com/prod/chat　・サインアップを、誰が使えるか。terraform.tfvarsに登録したメールアドレスの持ち主　・ログインしないと何ができないか。Bedrock LLM チャットボットが使えない
+     構成：構成：「演習で作るアプリ」の表の役割が、どのリソースにあたるか：CloudFront
+               CloudFront：画面配信
+               S3：画面ファイルの保存
+               Cognito：ユーザー認証
+               API Gateway：認証トークンの検証とAPIの入口
+               Lambda：チャット処理
+               Bedrock：LLMによる回答生成
+               CloudWatch Logs：ログ保存
+     
+     月額試算：利用者100人が1日10回、月20日利用すると仮定し、月間質問数を20,000回とした。
+          Bedrockは、入力2 tokens、出力34 tokensを1回あたりの利用量とした。
+          Amazon Nova Liteの入力単価を$0.06／100万tokens、
+          出力単価を$0.24／100万tokensとすると、
+          Bedrockの推論費用は$0.1656／月である。
+
+          Lambdaは、128MBで平均2.5397秒実行されると仮定した。
+          月間計算量は、
+
+          0.125GB × 2.5397秒 × 20,000回
+          = 6,349.25 GB秒
+
+          である。リクエスト料金とコンピューティング料金を合わせ、
+          Lambdaは約$0.11／月と試算した。
+
+          API Gatewayは20,000リクエスト／月として計算する。
+          CloudFrontは配信データ量とHTTPリクエスト数、
+          S3は保存容量とGET/PUTリクエスト数、
+          CloudWatch Logsはログ取込量と保存量に基づいて計算する。
+
+          無料利用枠を差し引く前のBedrock、Lambda、API Gatewayの
+          合計は、例示単価では約$0.30／月である。
+          CloudFront、S3、CloudWatch Logsについては、
+          実際の転送量、保存容量、ログ量を確認して加算する。
+
+- AI ツールを使った箇所と、自分で確かめた範囲：月額計算以外は自分で確かめた。
+- 気づき・疑問：演習後、宿題の前に一度CodeSpacesを削除してやり直したので、動作確認のコマンド操作でエラーが出るなど、言ったり来たりしながら進めたがなんとか最後まで、確認できた。
+同じ操作を4回ぐらい行っているが、チャットボットのログイン時仮パスワードがなかなか届かず、先に進めなかった。
 
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
+- 変更したところと理由：モデルの変更`terraform.tfvars` の `model_id`（`us.amazon.nova-micro-v1:0`）、同じ質問を下ときの回答の違いをみるため
 - plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
+          Plan: 0 to add, 1 to change, 0 to destroy.
+          Changes to Outputs:
+          ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+- 変更の前後の結果（同じ質問での違い）：「こんにちは」と質問した結果、前のモデルは、会話の流れがスムーズで違和感が無いが、後のモデルだと、話の内容にやや違和感を感じる順番になっている
+          前：こんにちは！今日はどんなことをお手伝いできるでしょうか？質問があれば、いつでも聞いてくださいね。楽しい一日を過ごしてください！
+          後：こんにちは！今日はどんなことを考えているのでしょうか？何かお手伝いできることがあれば、ぜひ教えてください。お元気ですか？
+
 - 戻し方と、戻した結果：
+          モデルの変更`terraform.tfvars` の `model_id`（`us.amazon.nova-lite-v1:0`）に戻す
+          同じ質問をすると「こんにちは！今日はどんなことをお手伝いできるでしょうか？質問があれば、遠慮なく聞いてくださいね。」概ね同じ回答が返ってきた。
+          Plan: 0 to add, 1 to change, 0 to destroy.
+　
+          Changes to Outputs:
+          ~ model_id                   = "us.amazon.nova-micro-v1:0" -> "us.amazon.nova-lite-v1:0"
 
 ### 発展1 の記録
 
