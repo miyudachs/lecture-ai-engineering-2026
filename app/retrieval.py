@@ -180,10 +180,15 @@ def search(query: str) -> list[dict]:
                    vec_distance_cosine(embedding, ?) AS distance
             FROM chunks ORDER BY distance, page_id LIMIT ?
         """, (sqlite_vec.serialize_float32(vector), RAG_TOP_K))
-        results = [dict(row) for row in rows]
+        # results = [dict(row) for row in rows]
+    # return add_neighbor_pages(results)
+        return [dict(row) for row in rows]
+    return results
 
+def search_with_neighbors(query: str) -> list[dict]:
+    """ベクトル検索結果に前後ページを追加する。"""
+    results = search(query)
     return add_neighbor_pages(results)
-
 
 def search_graph(query: str) -> dict:
     """ベクトル検索を入口に、前後ページと共通用語で候補を広げる。"""
@@ -249,6 +254,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="エージェントを使わず、講義資料の検索だけを実行する")
     parser.add_argument("query", help="調べたい内容")
     args = parser.parse_args()
+    # 周辺文脈も必要な処理
+    hits = search_with_neighbors(query)
+
     for i, result in enumerate(search(args.query), 1):
         print(f"\n{'=' * 60}\n検索結果 {i}\n{'=' * 60}")
         print(f"講義: {result['document_title']}")
